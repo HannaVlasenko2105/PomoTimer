@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💡 Поради для сесії</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      width: 450px;
+      min-height: 500px;
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #FF6B4A 0%, #FF9EC1 100%);
+      color: #2D5F3F;
+      padding: 25px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 28px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .tasks-list {
+      margin-bottom: 20px;
+    }
+
+    .task-item {
+      background: rgba(255, 158, 193, 0.2);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2D5F3F;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .loading-spinner {
+      font-size: 48px;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .tips-content {
+      line-height: 1.8;
+      white-space: pre-wrap;
+      font-size: 15px;
+      color: #2D5F3F;
+    }
+
+    .tips-content strong {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      color: #FF4E88;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 15px;
+      font-weight: 700;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: #FF6B4A;
+      color: white;
+      flex: 2;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 107, 74, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.7);
+      color: #FF4E88;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .skip-message {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <h1>💡 Поради для сесії</h1>
+  <p class="subtitle">AI аналізує ваші завдання та дає персональні рекомендації</p>
+
+  <!-- Список завдань -->
+  <div class="card">
+    <h3 style="margin-bottom: 12px; color: #FF4E88; font-size: 16px;">📝 Ваші завдання:</h3>
+    <div class="tasks-list" id="tasksList"></div>
+  </div>
+
+  <!-- Поради від AI -->
+  <div class="card">
+    <div id="loadingState" class="loading">
+      <div class="loading-spinner">🤖</div>
+      <p style="margin-top: 15px; color: #2D5F3F;">Генерую поради...</p>
+    </div>
+
+    <div id="tipsContent" style="display: none;">
+      <h3 style="margin-bottom: 15px; color: #FF4E88; font-size: 16px;">✨ Рекомендації:</h3>
+      <div class="tips-content" id="tipsText"></div>
+    </div>
+  </div>
+
+  <!-- Дії -->
+  <div class="actions">
+    <button class="btn-secondary" id="skipBtn">Пропустити</button>
+    <button class="btn-primary" id="startBtn">Почати сесію! 🚀</button>
+  </div>
+
+  <p class="skip-message">Ви можете почати одразу або почекати на поради</p>
+
+  <script src="ai-insights.js"></script>
+  <script>
+    const tasksList = document.getElementById('tasksList');
+    const loadingState = document.getElementById('loadingState');
+    const tipsContent = document.getElementById('tipsContent');
+    const tipsText = document.getElementById('tipsText');
+    const skipBtn = document.getElementById('skipBtn');
+    const startBtn = document.getElementById('startBtn');
+
+    let sessionConfig = null;
+
+    // Отримуємо параметри з URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const tasksParam = urlParams.get('tasks');
+    const workTime = urlParams.get('workTime');
+    const breakTime = urlParams.get('breakTime');
+    const repeats = urlParams.get('repeats');
+
+    async function init() {
+      if (!tasksParam) {
+        window.close();
+        return;
+      }
+
+      const tasks = JSON.parse(decodeURIComponent(tasksParam));
+      sessionConfig = { workTime, breakTime, repeats };
+
+      // Відображаємо завдання
+      tasks.forEach(task => {
+        const div = document.createElement('div');
+        div.className = 'task-item';
+        div.textContent = task;
+        tasksList.appendChild(div);
+      });
+
+      // Генеруємо поради (якщо є API ключ)
+      try {
+        if (ANTHROPIC_API_KEY && !ANTHROPIC_API_KEY.startsWith('sk-ant-api03-')) {
+          const tips = await getSessionTips(tasks);
+          
+          if (tips && tips.success) {
+            displayTips(tips.analysis);
+          } else {
+            hideTips();
+          }
+        } else {
+          hideTips();
+        }
+      } catch (error) {
+        console.error('Помилка отримання порад:', error);
+        hideTips();
+      }
+    }
+
+    function displayTips(tipsAnalysis) {
+      loadingState.style.display = 'none';
+      tipsContent.style.display = 'block';
+      tipsText.textContent = tipsAnalysis;
+    }
+
+    function hideTips() {
+      loadingState.style.display = 'none';
+      tipsContent.innerHTML = '<p style="text-align: center; opacity: 0.7;">AI поради недоступні</p>';
+      tipsContent.style.display = 'block';
+    }
+
+    function startSession() {
+      // Відправляємо команду на старт через background script
+      chrome.runtime.sendMessage({
+        action: 'START_TIMER',
+        timeLeft: parseInt(sessionConfig.workTime),
+        isWorkSession: true,
+        remainingRepeats: parseInt(sessionConfig.repeats),
+        customWorkTime: parseInt(sessionConfig.workTime),
+        customBreakTime: parseInt(sessionConfig.breakTime),
+        sessionStarted: true
+      }, () => {
+        window.close();
+      });
+    }
+
+    skipBtn.addEventListener('click', startSession);
+    startBtn.addEventListener('click', startSession);
+
+    init();
+  </script>
+</body>
+</html>

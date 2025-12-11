@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FocusFlow – Pomodoro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      width: 360px;
+      min-height: 420px;
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #FF9EC1;
+      color: #2D5F3F;
+      padding: 20px;
+    }
+    
+    .container { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 18px; 
+    }
+    
+    .header { 
+      text-align: center; 
+      position: relative; 
+    }
+    
+    .header h1 { 
+      font-size: 26px; 
+      margin-bottom: 4px;
+      color: #FF4E88;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    
+    .header p { 
+      font-size: 13px; 
+      color: #2D5F3F;
+      font-weight: 500;
+    }
+    
+    .settings-icon {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.4);
+      border: none;
+      color: #FF4E88;
+      font-size: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    
+    .settings-icon:hover {
+      background: rgba(255, 255, 255, 0.6);
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(255, 78, 136, 0.2);
+    }
+
+    .timer-container { 
+      text-align: center; 
+      padding: 25px; 
+      border-radius: 20px; 
+    }
+
+    .session-type { 
+      font-size: 16px; 
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #FF4E88;
+    }
+    
+    .timer { 
+      font-size: 52px; 
+      font-weight: 700; 
+      margin: 12px 0; 
+      font-variant-numeric: tabular-nums;
+      color: #FF6B4A;
+      text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.4);
+    }
+    
+    .controls { 
+      display: flex; 
+      gap: 10px; 
+      justify-content: center; 
+      margin-top: 12px; 
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 15px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: 'Fredoka', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-primary { 
+      background: #FF6B4A; 
+      color: white;
+    }
+    
+    .btn-primary:hover { 
+      transform: translateY(-3px); 
+      box-shadow: 0 6px 15px rgba(255, 107, 74, 0.4);
+    }
+    
+    .btn-secondary { 
+      background: rgba(255, 255, 255, 0.7); 
+      color: #FF4E88;
+    }
+    
+    .btn-secondary:hover { 
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+    }
+
+    input[type="text"] { 
+      width: 100%; 
+      padding: 12px; 
+      border-radius: 12px; 
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-family: 'Fredoka', sans-serif;
+      background: rgba(255, 255, 255, 0.8);
+      color: #2D5F3F;
+      font-weight: 500;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #FF4E88;
+    }
+
+    .step2-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FF4E88;
+    }
+
+    .form-group select {
+      padding: 12px;
+      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      font-family: 'Fredoka', sans-serif;
+      background: rgba(255, 255, 255, 0.8);
+      color: #2D5F3F;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .step2-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    ul { 
+      list-style: none; 
+      padding: 0; 
+      max-height: 130px; 
+      overflow-y: auto; 
+    }
+    
+    ul::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ul::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+    }
+    
+    ul::-webkit-scrollbar-thumb {
+      background: #FF4E88;
+      border-radius: 10px;
+    }
+    
+    li { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 10px 14px; 
+      background: rgba(255, 255, 255, 0.6); 
+      border-radius: 12px; 
+      margin-bottom: 8px;
+      color: #2D5F3F;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    li:hover {
+      background: rgba(255, 255, 255, 0.8);
+      transform: translateX(5px);
+    }
+    
+    li.done { 
+      text-decoration: line-through; 
+      opacity: 0.5; 
+    }
+    
+    li button { 
+      background: #FF4E88; 
+      color: white; 
+      font-size: 12px; 
+      padding: 4px 8px; 
+      border-radius: 8px; 
+      border: none; 
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+    
+    li button:hover {
+      background: #FF6B4A;
+      transform: scale(1.1);
+    }
+    
+    .blocking-status {
+      background: rgba(255, 255, 255, 0.4);
+      padding: 12px;
+      border-radius: 15px;
+      text-align: center;
+      font-size: 13px;
+      margin-top: 12px;
+      color: #2D5F3F;
+      font-weight: 600;
+    }
+    
+    .blocking-active {
+      background: rgba(76, 255, 136, 0.4);
+      color: #2D5F3F;
+    }
+    
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2D5F3F;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <button class="settings-icon" id="settingsBtn" title="Налаштування блокування">⚙️</button>
+      <h1>🍅 PomoTimer</h1>
+      <p>Таймер для продуктивної роботи</p>
+    </div>
+
+    <!-- Крок 1: Додавання завдань -->
+    <div id="step1" class="card">
+      <input type="text" id="taskInput" placeholder="Нове завдання..." />
+      <button id="addTaskBtn" class="btn btn-primary" style="width:100%; margin-bottom:10px;">Додати завдання</button>
+      <ul id="taskList"></ul>
+      <button id="nextStepBtn" class="btn btn-secondary" style="width:100%; margin-top:5px;">Далі →</button>
+      <button id="viewAllBtn" class="btn btn-secondary" style="width:100%; margin-top:5px;">Всі завдання 📋</button>
+    </div>
+
+    <!-- Крок 2: Вибір часу -->
+    <div id="step2" class="card" style="display:none;">
+      <div class="step2-content">
+        <div class="form-group">
+          <label>🍅 Робоча сесія</label>
+          <select id="workTimeSelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label>☕ Перерва</label>
+          <select id="breakTimeSelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label>🔄 Кількість повторів</label>
+          <select id="repeatCountSelect"></select>
+        </div>
+
+        <div class="step2-actions">
+          <button id="backToStep1Btn" class="btn btn-secondary">← Назад</button>
+          <button id="startSessionBtn" class="btn btn-primary" style="flex: 2;">Почати сесію 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Крок 3: Таймер -->
+    <div id="timerSection" class="card timer-container" style="display:none;">
+      <div class="session-type" id="sessionType">💼 Робоча сесія</div>
+      <div class="timer" id="timer">25:00</div>
+
+      <div class="controls">
+        <button id="pauseBtn" class="btn btn-primary">⏸ Пауза</button>
+        <button id="resetBtn" class="btn btn-secondary">🔄</button>
+        <button id="backBtn" class="btn btn-secondary" title="Скинути і повернутись на початок">🏠</button>
+      </div>
+
+      <div class="status" id="timerStatus">Готовий до роботи</div>
+      
+      <div id="blockingStatus" class="blocking-status">
+        🔒 Сайти будуть заблоковані під час роботи
+      </div>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мої завдання</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+      width: 500px;
+      min-height: 600px;
+      padding: 25px;
+      background: #FF9EC1;
+      color: #2D5F3F;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 28px;
+      color: #FF4E88;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #2D5F3F;
+      font-weight: 600;
+    }
+
+    #taskForm {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    #taskForm input[type="date"],
+    #taskForm select,
+    #taskForm input[type="text"] {
+      padding: 12px;
+      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Fredoka', sans-serif;
+      background: rgba(255, 255, 255, 0.8);
+      color: #2D5F3F;
+    }
+
+    #taskForm input[type="date"] {
+      cursor: pointer;
+      flex: 1 1 120px;
+    }
+
+    #taskForm select {
+      flex: 1 1 100px;
+      cursor: pointer;
+    }
+
+    #taskForm input[type="text"] {
+      flex: 2 1 200px;
+    }
+
+    #taskForm button {
+      flex: 1 1 100px;
+      padding: 12px 0;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Fredoka', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    #addTaskBtn {
+      background: #FF6B4A;
+      color: white;
+    }
+
+    #addTaskBtn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 107, 74, 0.4);
+    }
+
+    #addToStep1Btn {
+      background: #FF6B4A;
+      color: white;
+      margin-top: 10px;
+      width: 100%;
+      padding: 14px 0;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Fredoka', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(255, 107, 74, 0.3);
+    }
+
+    #addToStep1Btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 107, 74, 0.4);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+
+    ul::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ul::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+    }
+
+    ul::-webkit-scrollbar-thumb {
+      background: #FF4E88;
+      border-radius: 10px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(255, 78, 136, 0.1);
+    }
+
+    li:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateX(5px);
+    }
+
+    li.done span {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    li span {
+      flex: 1;
+      margin-left: 12px;
+      color: #2D5F3F;
+      font-weight: 600;
+    }
+
+    li button {
+      background: #FF4E88;
+      color: white;
+      font-size: 13px;
+      padding: 8px 12px;
+      margin-left: 8px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Fredoka', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    li button:hover {
+      background: #FF6B4A;
+      transform: scale(1.05);
+    }
+
+    li button.delete {
+      background: #FF4E88;
+    }
+
+    li button.delete:hover {
+      background: #FF6B4A;
+    }
+    
+    li input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: #FF4E88;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      padding: 18px;
+      border-radius: 20px;
+      text-align: center;
+      flex: 1 1 100px;
+      min-width: 80px;
+      box-shadow: 0 4px 10px rgba(255, 78, 136, 0.2);
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #FF4E88;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #2D5F3F;
+      font-weight: 600;
+    }
+
+    #summary {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #2D5F3F;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.4);
+      padding: 18px;
+      border-radius: 15px;
+      font-weight: 600;
+    }
+    
+    #summary p {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📋 Мої завдання</h1>
+  <p class="subtitle">Історія всіх ваших завдань</p>
+
+  <div id="taskForm">
+    <input type="date" id="taskDate" />
+    <select id="viewMode">
+      <option value="day">День</option>
+      <option value="month">Місяць</option>
+    </select>
+    <input type="text" id="taskInput" placeholder="Додати нове завдання..." />
+    <button id="addTaskBtn">+ Додати</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <button id="addToStep1Btn">➕ Додати до виконання</button>
+
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-number" id="totalTasks">0</div>
+      <div class="stat-label">Всього</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="completedTasks">0</div>
+      <div class="stat-label">Виконано</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="completionRate">0%</div>
+      <div class="stat-label">Завершено</div>
+    </div>
+  </div>
+
+  <div id="summary"></div>
+
+  <script src="tasks.js"></script>
+</body>
+</html>
